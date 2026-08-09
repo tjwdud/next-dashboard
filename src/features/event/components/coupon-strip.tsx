@@ -1,5 +1,9 @@
 'use client';
 
+/* oxlint-disable jsx-a11y/no-noninteractive-tabindex --
+   스크롤 영역은 키보드로 잡을 수 있어야 한다 (WAI 권장: role=region + label + tabindex=0).
+   마감·받음 쿠폰이 disabled면 포커스 가능한 자식이 없어 이 규칙의 예외가 필요하다 */
+
 import { useMutation, useSuspenseQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -43,9 +47,6 @@ export function CouponStrip() {
               ? '쿠폰 받기에 실패했습니다'
               : ''}
       </span>
-      {/* 마감·받음 쿠폰은 disabled라 탭 순서에서 빠진다 — 스크롤 영역을 키보드로 잡을 수 있어야 함
-          (WAI 권장: role=region + label + tabindex=0). 린트 규칙이 이 케이스를 오탐해 예외 처리 */}
-      {/* oxlint-disable-next-line no-noninteractive-tabindex */}
       <div
         role='region'
         aria-label='쿠폰 목록, 좌우로 스크롤'
