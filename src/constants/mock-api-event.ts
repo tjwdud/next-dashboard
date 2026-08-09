@@ -37,6 +37,50 @@ function persistClaimedId(id: string) {
   }
 }
 
+export type EventBanner = {
+  id: string;
+  order: number;
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  themeClass: string;
+};
+
+export const fakeEventBanners = {
+  // order가 노출 순서 (B3·B4): 1번 자리는 최고가 광고 — 항상 order 순, 랜덤 금지
+  records: [
+    {
+      id: 'banner-monthly',
+      order: 1,
+      eyebrow: '8월 ONLY',
+      title: '이달의 특가\n최대 62% OFF',
+      subtitle: '8/7 ~ 8/16 · 매일 오전 10시 오픈',
+      themeClass: 'from-emerald-400 to-emerald-700'
+    },
+    {
+      id: 'banner-collagen',
+      order: 2,
+      eyebrow: 'WEEKLY SPECIAL',
+      title: '맛있게 채우는\n리쥬란 광채',
+      subtitle: '#PDRN 콜라겐 젤리 #14+2기획',
+      themeClass: 'from-violet-400 to-violet-700'
+    },
+    {
+      id: 'banner-cooling',
+      order: 3,
+      eyebrow: '여름 루틴',
+      title: '개운함의 완성\n쿨링 루틴',
+      subtitle: '씻어내고, 식혀주고! 2-STEP 완성',
+      themeClass: 'from-sky-400 to-sky-700'
+    }
+  ],
+
+  async getBanners(): Promise<EventBanner[]> {
+    await delay(300);
+    return this.records.toSorted((a, b) => a.order - b.order);
+  }
+};
+
 export type EventProduct = {
   id: string;
   brand: string;
