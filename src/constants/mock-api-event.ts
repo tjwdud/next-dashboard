@@ -231,7 +231,8 @@ export const fakeEventProducts = {
 
   async getProducts(): Promise<EventProduct[]> {
     await delay(500);
-    return [...this.records];
+    // 품절은 숨기지 않고 맨 뒤로 (P3 — MD: 인기 증거 + 재입고 알림 유도)
+    return this.records.toSorted((a, b) => Number(a.soldOut) - Number(b.soldOut));
   }
 };
 
