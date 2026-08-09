@@ -43,9 +43,11 @@ export function CouponStrip() {
               ? '쿠폰 받기에 실패했습니다'
               : ''}
       </span>
-      {/* 마감·받음 쿠폰은 disabled라 탭 순서에서 빠진다 — 컨테이너 자체를 키보드 스크롤 가능하게 */}
+      {/* 마감·받음 쿠폰은 disabled라 탭 순서에서 빠진다 — 스크롤 영역을 키보드로 잡을 수 있어야 함
+          (WAI 권장: role=region + label + tabindex=0). 린트 규칙이 이 케이스를 오탐해 예외 처리 */}
+      {/* oxlint-disable-next-line no-noninteractive-tabindex */}
       <div
-        role='group'
+        role='region'
         aria-label='쿠폰 목록, 좌우로 스크롤'
         tabIndex={0}
         className='flex gap-2.5 overflow-x-auto pb-3 focus-visible:ring-2 focus-visible:outline-none'
