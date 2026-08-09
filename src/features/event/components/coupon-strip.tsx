@@ -18,12 +18,38 @@ export function CouponStrip() {
   const { data: coupons } = useSuspenseQuery(couponsQueryOptions());
   const claim = useMutation(claimCouponMutation);
 
+  if (coupons.length === 0) {
+    return (
+      <section aria-label='선착순 혜택 쿠폰'>
+        <h2 className='mb-3 text-base font-bold'>선착순 혜택 쿠폰</h2>
+        <p className='text-muted-foreground rounded-xl border border-dashed py-6 text-center text-sm'>
+          진행 중인 쿠폰이 없어요. 내일 오전 10시에 다시 열려요!
+        </p>
+      </section>
+    );
+  }
+
   return (
     <section aria-label='선착순 혜택 쿠폰'>
       <h2 className='mb-3 text-base font-bold'>
         선착순 혜택 쿠폰 <span className='text-destructive text-xs font-semibold'>오늘만!</span>
       </h2>
-      <div className='flex gap-2.5 overflow-x-auto pb-3'>
+      <span aria-live='polite' className='sr-only'>
+        {claim.isPending
+          ? '쿠폰을 받는 중입니다'
+          : claim.isSuccess
+            ? '쿠폰을 받았습니다'
+            : claim.isError
+              ? '쿠폰 받기에 실패했습니다'
+              : ''}
+      </span>
+      {/* 마감·받음 쿠폰은 disabled라 탭 순서에서 빠진다 — 컨테이너 자체를 키보드 스크롤 가능하게 */}
+      <div
+        role='group'
+        aria-label='쿠폰 목록, 좌우로 스크롤'
+        tabIndex={0}
+        className='flex gap-2.5 overflow-x-auto pb-3 focus-visible:ring-2 focus-visible:outline-none'
+      >
         {coupons.map((coupon) => {
           const pending = claim.isPending && claim.variables === coupon.id;
           const disabled = coupon.soldOut || coupon.claimed || pending;

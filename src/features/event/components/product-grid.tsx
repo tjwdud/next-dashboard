@@ -37,6 +37,17 @@ export function ProductGrid() {
     });
   };
 
+  if (products.length === 0) {
+    return (
+      <section aria-label='이달의 특가 상품'>
+        <h2 className='mb-3 text-base font-bold'>이달의 특가 상품</h2>
+        <p className='text-muted-foreground rounded-xl border border-dashed py-10 text-center text-sm'>
+          진행 중인 특가 상품이 없어요.
+        </p>
+      </section>
+    );
+  }
+
   return (
     <section aria-label='이달의 특가 상품'>
       <h2 className='mb-3 text-base font-bold'>이달의 특가 상품</h2>
