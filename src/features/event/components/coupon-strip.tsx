@@ -7,9 +7,10 @@ import { couponsQueryOptions } from '../api/queries';
 import { claimCouponMutation } from '../api/mutations';
 import type { EventCoupon } from '../api/types';
 
+// 보유(claimed)가 소진(soldOut)보다 우선 — 내가 받은 쿠폰은 이후 소진돼도 "받음"으로 남는다
 function couponButtonLabel(coupon: EventCoupon) {
-  if (coupon.soldOut) return '마감';
   if (coupon.claimed) return '받음 ✓';
+  if (coupon.soldOut) return '마감';
   return '받기';
 }
 

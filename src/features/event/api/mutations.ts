@@ -12,17 +12,26 @@ export const claimCouponMutation = mutationOptions({
   onMutate: async (id: string) => {
     const queryClient = getQueryClient();
     await queryClient.cancelQueries({ queryKey: eventKeys.coupons() });
-    const previous = queryClient.getQueryData<EventCoupon[]>(eventKeys.coupons());
+    const prevCoupon = queryClient
+      .getQueryData<EventCoupon[]>(eventKeys.coupons())
+      ?.find((c) => c.id === id);
     queryClient.setQueryData<EventCoupon[]>(eventKeys.coupons(), (coupons) =>
       coupons?.map((c) => (c.id === id ? { ...c, claimed: true } : c))
     );
-    return { previous };
+    return { prevCoupon };
   },
-  onError: (_err, _id, context) => {
-    if (context?.previous) {
-      getQueryClient().setQueryData(eventKeys.coupons(), context.previous);
-    }
-    toast.error('쿠폰을 받지 못했어요. 잠시 후 다시 시도해 주세요.');
+  // 전체 스냅샷 복원은 동시 진행 중인 다른 쿠폰의 낙관 상태를 덮는다 — 실패한 쿠폰만 되돌린다
+  onError: (err, id, context) => {
+    getQueryClient().setQueryData<EventCoupon[]>(eventKeys.coupons(), (coupons) =>
+      coupons?.map((c) =>
+        c.id === id ? { ...c, claimed: context?.prevCoupon?.claimed ?? false } : c
+      )
+    );
+    toast.error(
+      err.message === 'SOLD_OUT'
+        ? '아쉽지만 오늘 수량이 모두 소진됐어요. 내일 오전 10시에 다시 열려요.'
+        : '쿠폰을 받지 못했어요. 잠시 후 다시 시도해 주세요.'
+    );
   },
   onSettled: () => {
     getQueryClient().invalidateQueries({ queryKey: eventKeys.coupons() });
